@@ -40,6 +40,18 @@ model PasswordResetToken {
   @@index([userId])
 }
 
+model RateLimitBucket {
+  scope       String
+  key         String
+  count       Int
+  windowStart DateTime
+  expiresAt   DateTime
+  updatedAt   DateTime @updatedAt
+
+  @@id([scope, key])
+  @@index([expiresAt])
+}
+
 // ---------- Profile & preferences (§5.1) ----------
 
 model UserProfile {
