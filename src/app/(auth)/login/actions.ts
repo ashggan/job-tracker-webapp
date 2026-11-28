@@ -1,6 +1,6 @@
 "use server";
 
-import { AuthError } from "next-auth";
+import { AuthError, CredentialsSignin } from "next-auth";
 import { signIn } from "@/lib/auth";
 import { loginSchema } from "@/lib/validations";
 import type { AuthActionState } from "@/app/(auth)/signup/actions";
@@ -25,6 +25,12 @@ export async function loginAction(
     });
   } catch (error) {
     if (error instanceof AuthError) {
+      if (error instanceof CredentialsSignin && error.code === "too-many-attempts") {
+        return { error: "Too many sign-in attempts. Try again later." };
+      }
+      if (error instanceof CredentialsSignin && error.code === "ip-unavailable") {
+        return { error: "Couldn't verify your request. Try again shortly." };
+      }
       return { error: "Incorrect email or password" };
     }
     throw error;
